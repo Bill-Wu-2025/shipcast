@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipcast</title>
+<meta name="description" content="You built it. Your Grok ships it to X.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="shipcast.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="mast">
+      <p class="mark">Shipcast</p>
+      <h1>You built it. Your Grok ships it to X.</h1>
+      <p class="lede">A 5-post thread, an optional credit, and a cover. The writing and the image happen in your own Grok account. This page does not call a model and does not post the thread.</p>
+    </header>
+
+    <ol class="steps" aria-label="Progress">
+      <li id="step-1"><span>1</span> Project</li>
+      <li id="step-2"><span>2</span> Ask your Grok</li>
+      <li id="step-3"><span>3</span> Paste and ship</li>
+    </ol>
+
+    <section class="card" aria-labelledby="s1">
+      <h2 id="s1">1. Your project</h2>
+      <label class="field" for="source-url">GitHub repo or app URL</label>
+      <input id="source-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo">
+      <div class="row">
+        <button type="button" id="load-btn" class="primary">Load</button>
+        <button type="button" id="example-btn">Try an example</button>
+      </div>
+      <p id="load-status" class="hint" role="status"></p>
+      <p id="load-error" class="error" role="alert"></p>
+      <p id="readme-note" class="hint"></p>
+
+      <label class="field" for="project-name">Project name</label>
+      <input id="project-name" type="text" autocomplete="off" required>
+      <label class="field" for="description">Description</label>
+      <textarea id="description" rows="4" placeholder="For an app link, write 2–5 sentences. For GitHub, this can stay as the repo description."></textarea>
+      <p id="sentence-hint" class="hint"></p>
+      <p class="hint">Link used in the prompt: <span id="link-preview" class="break"></span></p>
+      <dl id="facts" class="facts"></dl>
+
+      <div class="row">
+        <label class="field" for="mode">Mode</label>
+        <select id="mode">
+          <option value="launch" selected>Launch</option>
+          <option value="roast">Roast</option>
+        </select>
+        <label class="field" for="lang">Output language</label>
+        <select id="lang">
+          <option value="en" selected>English</option>
+          <option value="zh">繁體中文</option>
+          <option value="ja">日本語</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s2">
+      <h2 id="s2">2. Ask your Grok</h2>
+      <p class="hint">Paste into Grok and send. This runs on your own Grok account.</p>
+      <textarea id="prompt-box" class="mono" readonly rows="12" aria-label="Writing prompt"></textarea>
+      <div class="row">
+        <button type="button" id="copy-prompt" class="primary">Copy prompt & open Grok</button>
+        <button type="button" id="copy-prompt-only">Copy</button>
+        <a class="text-link" href="https://grok.com" target="_blank" rel="noopener noreferrer">Open grok.com</a>
+      </div>
+      <p id="copy-prompt-status" class="hint" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="s3">
+      <h2 id="s3">3. Paste Grok's answer</h2>
+      <label class="field" for="reply">Paste Grok's full reply here</label>
+      <textarea id="reply" rows="12" spellcheck="false"></textarea>
+      <div class="row">
+        <button type="button" id="read-reply" class="primary">Read reply</button>
+        <button type="button" id="copy-fix" hidden>Copy fix-up message</button>
+      </div>
+      <p id="parse-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="results" class="card" hidden aria-labelledby="s4">
+      <h2 id="s4">Posts</h2>
+      <p id="stale" class="error" hidden>Out of date - paste a new reply</p>
+      <p id="ready" class="ready" hidden>Ready</p>
+      <p id="ready-reason" class="hint"></p>
+      <div id="post-list"></div>
+      <label class="check" for="credit-on">
+        <input id="credit-on" type="checkbox" checked>
+        Credit post
+      </label>
+      <div id="credit-card" class="post-card">
+        <div class="post-head">
+          <h3>Credit</h3>
+          <span id="credit-count" class="count"></span>
+        </div>
+        <textarea id="credit-text" readonly rows="3"></textarea>
+      </div>
+      <div class="row">
+        <button type="button" id="copy-thread">Copy whole thread</button>
+        <a id="post-to-x" class="primary link-btn" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Post to X</a>
+        <button type="button" id="copy-shorten" hidden>Copy shorten request</button>
+      </div>
+      <p id="copy-thread-status" class="hint" role="status"></p>
+      <label class="field" for="shorten-box">Shorten request</label>
+      <textarea id="shorten-box" class="mono" readonly rows="8" hidden></textarea>
+    </section>
+
+    <section class="card" aria-labelledby="s5">
+      <h2 id="s5">Cover image</h2>
+      <p class="hint">Use Imagine in your Grok, then download the image.</p>
+      <label class="field" for="tagline">Tagline</label>
+      <input id="tagline" type="text" autocomplete="off">
+      <label class="field" for="image-prompt">Image prompt</label>
+      <textarea id="image-prompt" rows="4"></textarea>
+      <div class="row">
+        <button type="button" id="copy-image" class="primary">Copy image prompt & open Grok</button>
+        <a class="text-link" href="https://grok.com" target="_blank" rel="noopener noreferrer">Open grok.com</a>
+      </div>
+      <p id="copy-image-status" class="hint" role="status"></p>
+      <div class="row">
+        <label class="file" for="upload">Upload your image
+          <input id="upload" type="file" accept="image/*">
+        </label>
+        <button type="button" id="use-builtin">Use built-in background</button>
+      </div>
+      <p id="image-error" class="error" role="alert"></p>
+      <p id="upload-again" class="hint" hidden>This kit used an uploaded image. Choose the image again. Nothing was kept.</p>
+      <p id="cover-fit" class="error"></p>
+      <canvas id="cover" width="1600" height="900" aria-label="Cover preview"></canvas>
+      <div class="row">
+        <button type="button" id="download" class="primary">Download PNG</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="s6">
+      <h2 id="s6">History</h2>
+      <p class="hint">The last 10 kits stay in this browser. Edits update the same kit. Uploaded images are not saved.</p>
+      <p id="store-warn" class="error" hidden>Couldn't save history (storage is full). Everything on screen still works.</p>
+      <div id="history" class="history"></div>
+    </section>
+  </div>
+  <script type="module" src="shipcast.js"></script>
+</body>
+</html>
