@@ -5101,6 +5101,7 @@ function renderCover() {
     tagline: stale ? "" : state.tagline.trim()
   });
   setText("cover-fit", drawn.messages.join(" "));
+  $("download").disabled = drawn.messages.length > 0;
   $("upload-again").hidden = !state.uploadAgain;
 }
 function renderHistory() {
@@ -5418,6 +5419,8 @@ function onUpload(event) {
   image.src = url;
 }
 function downloadPng() {
+  renderCover();
+  if ($("download").disabled) return;
   const canvas = $("cover");
   canvas.toBlob((blob) => {
     if (!blob) return;
